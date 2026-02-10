@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Question Tag Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:15px}
+.box{background:#fff;padding:20px;border-radius:10px;max-width:520px;margin:auto}
+.option{background:#eee;padding:10px;margin:8px 0;border-radius:5px;cursor:pointer}
+.option:hover{background:#d9edf7}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{padding:6px 12px;background:#2196F3;color:#fff;border:none;border-radius:5px}
+.hidden{display:none}
+.history{font-size:14px;border-left:4px solid green;padding:6px;margin:5px 0}
+#question{font-size:18px;margin-bottom:10px}
+#result{margin-top:8px;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <button onclick="showHistory()">History</button>
+  <button onclick="downloadPDF()">Download</button>
+</div>
+
+<div class="box" id="main">
+<h3>AI Question Tag Practice</h3>
+<div id="question"></div>
+<div id="options"></div>
+<div id="result"></div>
+</div>
+
+<div class="box hidden" id="historyBox">
+<h3>Completed Questions</h3>
+<div id="historyList"></div>
+<br>
+<button onclick="back()">Back</button>
+</div>
+
+<script>
+/* 🧠 AI QUESTION ENGINE */
+const subjects=[
+ {s:"He",p:"he"},{s:"She",p:"she"},
+ {s:"They",p:"they"},{s:"We",p:"we"},
+ {s:"You",p:"you"},{s:"The boy",p:"he"},
+ {s:"The girl",p:"she"},{s:"The children",p:"they"},
+ {s:"John",p:"he"},{s:"Mary",p:"she"}
+];
+
+const patterns=[
+ {v:"is",tag:"isn't"},
+ {v:"was",tag:"wasn't"},
+ {v:"are",tag:"aren't"},
+ {v:"were",tag:"weren't"},
+ {v:"has",tag:"hasn't"},
+ {v:"have",tag:"haven't"},
+ {v:"will",tag:"won't"},
+ {v:"can",tag:"can't"},
+ {v:"didn't",tag:"did"},
+ {v:"doesn't",tag:"does"}
+];
+
+const actions=[
+ "finish the work",
+ "come today",
+ "play football",
+ "understand the lesson",
+ "tell the truth",
+ "like coffee",
+ "know the answer",
+ "call you later",
+ "help us",
+ "win the match",
+ "open the door",
+ "complete the test",
+ "follow the rules"
+];
+
+let current={},history=[];
+
+function generateQuestion(){
+ document.getElementById("result").innerText="";
+
+ let sub=subjects[Math.floor(Math.random()*subjects.length)];
+ let pat=patterns[Math.floor(Math.random()*patterns.length)];
+ let act=actions[Math.floor(Math.random()*actions.length)];
+
+ current.q=`${sub.s} ${pat.v} ${act}.`;
+ current.a=`${pat.tag} ${sub.p}?`;
+
+ document.getElementById("question").innerText=current.q;
+
+ let wrong=[
+  "isn't it?","don't they?","won't he?","can't she?","aren't we?"
+ ];
+
+ let opts=[current.a];
+ while(opts.length<4){
+  let w=wrong[Math.floor(Math.random()*wrong.length)];
+  if(!opts.includes(w)) opts.push(w);
+ }
+ opts.sort(()=>Math.random()-0.5);
+
+ let o=document.getElementById("options");
+ o.innerHTML="";
+ opts.forEach(x=>{
+  let d=document.createElement("div");
+  d.className="option";
+  d.innerText=current.q.replace(".",", ")+x;
+  d.onclick=()=>check(x);
+  o.appendChild(d);
+ });
+}
+
+function check(sel){
+ let r=document.getElementById("result");
+ if(sel===current.a){
+  r.innerText="✅ Correct";
+  r.style.color="green";
+ }else{
+  r.innerText="❌ Correct answer: "+current.a;
+  r.style.color="red";
+ }
+ history.push({q:current.q,a:current.a});
+ setTimeout(generateQuestion,1000);
+}
+
+function showHistory(){
+ main.classList.add("hidden");
+ historyBox.classList.remove("hidden");
+ historyList.innerHTML="";
+ history.forEach((h,i)=>{
+  let d=document.createElement("div");
+  d.className="history";
+  d.innerText=`${i+1}. ${h.q} → ${h.a}`;
+  historyList.appendChild(d);
+ });
+}
+
+function back(){
+ historyBox.classList.add("hidden");
+ main.classList.remove("hidden");
+}
+
+function downloadPDF(){
+ if(history.length===0) return;
+
+ const {jsPDF}=window.jspdf;
+ let pdf=new jsPDF();
+ let y=10;
+
+ pdf.text("AI Question Tag Practice",10,y); y+=10;
+
+ history.forEach((h,i)=>{
+  if(y>270){pdf.addPage();y=10}
+  pdf.text(`${i+1}. ${h.q}`,10,y); y+=6;
+  pdf.text(`Answer: ${h.a}`,12,y); y+=8;
+ });
+
+ pdf.save("Question_Tag_Practice.pdf");
+}
+
+generateQuestion();
+</script>
+
+</body>
+</html>
